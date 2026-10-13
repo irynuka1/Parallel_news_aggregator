@@ -1,15 +1,24 @@
-JAVAC = javac
-JAVA = java
+JAVAC   = javac
+JAVA    = java
+SRC_DIR = src
+BIN_DIR = build
+OUT_DIR = output
+CP      = $(BIN_DIR):libs/*
 
-CLASSPATH = .:./libs/*
+# Run parameters (paths are resolved to absolute ones since the program runs inside $(OUT_DIR))
+THREADS  ?= 4
+ARTICLES ?= articles.txt
+INPUTS   ?= inputs.txt
 
-SOURCES = $(wildcard *.java)
+.PHONY: build run clean
 
 build:
-	$(JAVAC) -cp "$(CLASSPATH)" $(SOURCES)
+	mkdir -p $(BIN_DIR)
+	$(JAVAC) -cp "libs/*" -d $(BIN_DIR) $(SRC_DIR)/*.java
 
-run:
-	$(JAVA) -cp "$(CLASSPATH)" Main $(ARGS)
+run: build
+	mkdir -p $(OUT_DIR)
+	cd $(OUT_DIR) && $(JAVA) -cp "$(abspath $(BIN_DIR)):$(abspath libs)/*" Main $(THREADS) $(abspath $(ARTICLES)) $(abspath $(INPUTS))
 
 clean:
-	rm -f *.class *.txt
+	rm -rf $(BIN_DIR) $(OUT_DIR)
